@@ -37,6 +37,7 @@ object CollectKDocFromSourcesPhase : KotlinIrPhase {
         if (!sourceFile.exists()) return
 
         val source = sourceFile.readText()
+        if ("/**" !in source) return
 
         val visitor = object : IrVisitorVoid() {
             override fun visitElement(element: IrElement) {
