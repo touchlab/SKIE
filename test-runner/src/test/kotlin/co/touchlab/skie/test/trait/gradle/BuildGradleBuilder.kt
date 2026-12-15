@@ -5,6 +5,7 @@ import co.touchlab.skie.test.util.KotlinTarget
 import co.touchlab.skie.test.util.KotlinVersion
 import co.touchlab.skie.test.util.LinkMode
 import co.touchlab.skie.test.util.coroutinesVersion
+import co.touchlab.skie.test.util.supportedBy
 import org.intellij.lang.annotations.Language
 
 class BuildGradleBuilder(
@@ -113,7 +114,7 @@ class BuildGradleBuilder(
             // TODO: Add the rest
         }
 
-        fun targets(preset: KotlinTarget.Preset) = preset.targets.forEach {
+        fun targets(preset: KotlinTarget.Preset) = preset.targets.supportedBy(kotlinVersion).forEach {
             target(it)
         }
 

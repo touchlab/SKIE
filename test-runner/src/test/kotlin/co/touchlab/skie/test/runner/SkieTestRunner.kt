@@ -2,6 +2,9 @@ package co.touchlab.skie.test.runner
 
 import co.touchlab.skie.test.annotation.MatrixTest
 import co.touchlab.skie.test.annotation.filter.FilterMatrixWith
+import co.touchlab.skie.test.util.KotlinTarget
+import co.touchlab.skie.test.util.KotlinVersion
+import co.touchlab.skie.test.util.isSupportedBy
 import io.kotest.common.reflection.ReflectionInstantiations.newInstanceNoArgConstructorOrObjectInstance
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.api.extension.TestTemplateInvocationContext
@@ -45,9 +48,13 @@ class SkieTestRunner : TestTemplateInvocationContextProvider {
 
         val matrix = SkieTestMatrix(axes = matrixAxes)
 
-        return matrix.mapCells {
-            SkieTestMatrixContext(it) as TestTemplateInvocationContext
-        }.stream()
+        return matrix.mapCells { it }
+            .filter { cell ->
+                val kotlinVersion = cell.firstNotNullOfOrNull { it.value as? KotlinVersion }
+                kotlinVersion == null || cell.all { (it.value as? KotlinTarget)?.isSupportedBy(kotlinVersion) != false }
+            }
+            .map { SkieTestMatrixContext(it) as TestTemplateInvocationContext }
+            .stream()
     }
 
     override fun mayReturnZeroTestTemplateInvocationContexts(context: ExtensionContext?): Boolean =

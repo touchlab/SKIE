@@ -8,6 +8,7 @@ import co.touchlab.skie.test.trait.TestUtilsTrait
 import co.touchlab.skie.test.trait.gradle.GradleBuildFileBuilderTrait
 import co.touchlab.skie.test.util.CommandResult
 import co.touchlab.skie.test.util.KotlinTarget
+import co.touchlab.skie.test.util.KotlinVersion
 import co.touchlab.skie.test.util.StringBuilderScope
 import co.touchlab.skie.test.util.execute
 import org.gradle.testkit.runner.BuildResult
@@ -31,7 +32,8 @@ abstract class BaseGradleTests: TestUtilsTrait, GradleBuildFileBuilderTrait {
     val settingsFile: File
         get() = File(testProjectDir, "settings.gradle.kts")
     val rootBuildFile: BuildGradleFile
-        get() = BuildGradleFile(File(testProjectDir, "build.gradle.kts"))
+        get() = BuildGradleFile(File(testProjectDir, "build.gradle.kts")) { kotlinVersion = it }
+    private var kotlinVersion: KotlinVersion? = null
     val gradlePropertiesFile: File
         get() = File(testProjectDir, "gradle.properties")
 
@@ -66,8 +68,7 @@ abstract class BaseGradleTests: TestUtilsTrait, GradleBuildFileBuilderTrait {
     }
 
     fun runGradle(
-        // TODO Revert back to 8.4 once the issue with Kotlin 2.1.20 is resolved
-        gradleVersion: String = "8.8",
+        gradleVersion: String? = kotlinVersion?.defaultGradleVersion,
         vararg arguments: String = arrayOf("build"),
         assertResult: ((BuildResult) -> Unit)? = {
             assertEquals(TaskOutcome.SUCCESS, it.task(":build")?.outcome)
@@ -76,7 +77,7 @@ abstract class BaseGradleTests: TestUtilsTrait, GradleBuildFileBuilderTrait {
         val result: BuildResult = GradleRunner.create()
             .apply {
                 withProjectDir(testProjectDir)
-                withGradleVersion(gradleVersion)
+                withGradleVersion(requireNotNull(gradleVersion) { "Gradle version unknown: write the root build file first." })
                 withArguments(*arguments, "--stacktrace", "--info")
                 if (!isCI) {
                     forwardOutput()

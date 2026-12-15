@@ -37,6 +37,7 @@ sealed interface KotlinTarget: KotlinTargetOrPreset {
             val triple: String
             val sdk: String
             val frameworkTarget: String
+            val removedInKotlin: Pair<Int, Int>?
 
             companion object: Preset.Native {
                 override val id: String = "darwin"
@@ -57,6 +58,7 @@ sealed interface KotlinTarget: KotlinTargetOrPreset {
             override val triple: String,
             override val sdk: String,
             override val frameworkTarget: String,
+            override val removedInKotlin: Pair<Int, Int>? = null,
         ): Darwin {
             X64("iosX64", "x86_64-apple-ios17.0-simulator", "iphonesimulator", "ios_x64"),
             Arm64("iosArm64", "arm64-apple-ios17.0", "iphoneos", "ios_arm64"),
@@ -78,8 +80,9 @@ sealed interface KotlinTarget: KotlinTargetOrPreset {
             override val triple: String,
             override val sdk: String,
             override val frameworkTarget: String,
+            override val removedInKotlin: Pair<Int, Int>? = null,
         ): Darwin {
-            X64("tvosX64", "x86_64-apple-tvos17.0-simulator", "appletvsimulator", "tvos_x64"),
+            X64("tvosX64", "x86_64-apple-tvos17.0-simulator", "appletvsimulator", "tvos_x64", removedInKotlin = 2 to 5),
             Arm64("tvosArm64", "arm64-apple-tvos17.0", "appletvos", "tvos_arm64"),
             SimulatorArm64("tvosSimulatorArm64", "arm64-apple-tvos17.0-simulator", "appletvsimulator", "tvos_simulator_arm64");
 
@@ -99,8 +102,9 @@ sealed interface KotlinTarget: KotlinTargetOrPreset {
             override val triple: String,
             override val sdk: String,
             override val frameworkTarget: String,
+            override val removedInKotlin: Pair<Int, Int>? = null,
         ): Darwin {
-            X64("macosX64", "x86_64-apple-macos12.0", "macosx", "macos_x64"),
+            X64("macosX64", "x86_64-apple-macos12.0", "macosx", "macos_x64", removedInKotlin = 2 to 5),
             Arm64("macosArm64", "arm64-apple-macos12.0", "macosx", "macos_arm64");
 
             override fun toString(): String = id
@@ -123,3 +127,12 @@ sealed interface KotlinTarget: KotlinTargetOrPreset {
         override val id: String = "androidTarget"
     }
 }
+
+// An extension, because a default method on the interface would make its initialization cyclic with the preset companions.
+fun KotlinTarget.isSupportedBy(kotlinVersion: KotlinVersion): Boolean {
+    val (major, minor) = (this as? KotlinTarget.Native.Darwin)?.removedInKotlin ?: return true
+    return !kotlinVersion.isAtLeast(major, minor)
+}
+
+fun <T: KotlinTarget> List<T>.supportedBy(kotlinVersion: KotlinVersion): List<T> =
+    filter { it.isSupportedBy(kotlinVersion) }

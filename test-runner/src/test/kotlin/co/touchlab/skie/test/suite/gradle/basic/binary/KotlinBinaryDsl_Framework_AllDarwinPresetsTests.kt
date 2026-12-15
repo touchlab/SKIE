@@ -9,6 +9,7 @@ import co.touchlab.skie.test.template.Templates
 import co.touchlab.skie.test.util.KotlinTarget
 import co.touchlab.skie.test.util.KotlinVersion
 import co.touchlab.skie.test.util.LinkMode
+import co.touchlab.skie.test.util.supportedBy
 
 @Suppress("ClassName")
 @Smoke
@@ -34,7 +35,7 @@ class KotlinBinaryDsl_Framework_AllDarwinPresetsTests: BaseGradleTests() {
 
         runGradle()
 
-        KotlinTarget.Native.Darwin.targets.forEach { target ->
+        KotlinTarget.Native.Darwin.targets.supportedBy(kotlinVersion).forEach { target ->
             buildSwift(target, Templates.basic, builtFrameworkParentDir(target, buildConfiguration, isArtifactDsl = false))
 
             if (target is KotlinTarget.Native.MacOS) {

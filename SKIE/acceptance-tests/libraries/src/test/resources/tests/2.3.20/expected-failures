@@ -568,15 +568,11 @@ net.pearx.kpastebin:kpastebin-iosarm64
 # Seems like something broke in Kotlin
 > e: java.lang.IllegalStateException: IrSimpleFunctionSymbolImpl is already bound. Signature: null. Owner: FUN FAKE_OVERRIDE name:forwardInvocation visibility:public modality:OPEN <> (<this>:platform.darwin.NSObject, anInvocation:platform.Foundation.NSInvocation?) returnType:kotlin.Unit [external,fake_override]
 com.github.anastr:speedometer-iosarm64
-com.github.terrakok:kmm-essentials-iosarm64
 com.hexascribe:chatbot-builder-iosarm64
 com.highcapable.betterandroid:compose-multiplatform-iosarm64
 com.thebluekernel.common:core-iosarm64
 com.thebluekernel.common:websocket-iosarm64
-dev.icerock.moko:maps-google-iosarm64
-dev.icerock.moko:maps-mapbox-iosarm64
 dev.icerock.moko:media-compose-iosarm64
-dev.icerock.moko:web3-iosarm64
 dev.icerock.moko:widgets-permissions-iosarm64
 eu.codlab.moko:permissions-iosarm64
 eu.codlab:kotlin-permissions-bluetooth-iosarm64
@@ -595,8 +591,17 @@ io.github.pablichjenkov:templato-components-iosarm64
 io.github.ariefannur:guyub-iosarm64
 io.github.colagom:kowet-iosarm64
 io.github.colagom:shared-iosarm64
-com.apollographql.apollo3:apollo-runtime-kotlin-iosarm64
 com.charleex.notifikations:notifications-iosarm64
 com.darkrockstudios:mpfilepicker-iosarm64
+
+## >= 2.3.20 < 2.5.0 --------------------------
+
+# Seems like something broke in Kotlin
+> e: java.lang.IllegalStateException: IrSimpleFunctionSymbolImpl is already bound. Signature: null. Owner: FUN FAKE_OVERRIDE name:forwardInvocation visibility:public modality:OPEN <> (<this>:platform.darwin.NSObject, anInvocation:platform.Foundation.NSInvocation?) returnType:kotlin.Unit [external,fake_override]
+com.github.terrakok:kmm-essentials-iosarm64
+dev.icerock.moko:maps-google-iosarm64
+dev.icerock.moko:maps-mapbox-iosarm64
+dev.icerock.moko:web3-iosarm64
+com.apollographql.apollo3:apollo-runtime-kotlin-iosarm64
 
 ## --------------------------
