@@ -18,7 +18,6 @@ object SkieSubPluginManager {
         val subPluginConfiguration = project.configurations.create(subPluginConfigurationName).apply {
             isCanBeResolved = true
             isCanBeConsumed = false
-            isVisible = false
             isTransitive = true
 
             exclude("org.jetbrains.kotlin", "kotlin-stdlib-common")
