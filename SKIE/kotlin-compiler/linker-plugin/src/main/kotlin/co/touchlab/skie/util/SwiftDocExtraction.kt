@@ -1,18 +1,101 @@
 package co.touchlab.skie.util
 
-private val KDOC_REGEX = Regex("""/\*\*.*?\*/""", setOf(RegexOption.DOT_MATCHES_ALL))
+/**
+ * Index of all KDoc comments in a single source file.
+ *
+ * The source is scanned only once, when the index is created. Looking up the KDoc for a declaration then only needs a binary search
+ * and does not copy or re-scan the part of the source that precedes the declaration, so the cost of processing a file is linear in its size
+ * (plus logarithmic per declaration) instead of quadratic.
+ */
+internal class SourceKDocIndex(private val source: String) {
 
-internal fun extractSwiftDocBefore(source: String, endOffset: Int): String? {
-    // get the kdoc (if it exists)
-    if (endOffset <= 0 || endOffset > source.length) return null
-    val textBefore = source.substring(0, endOffset)
-    val match = KDOC_REGEX.findAll(textBefore).lastOrNull() ?: return null
+    // Non-overlapping KDoc ranges in source order, `kDocEnds` are exclusive.
+    private val kDocStarts: IntArray
+    private val kDocEnds: IntArray
 
-    // make sure there are no code opening characters between the kdoc and declaration
-    val between = textBefore.substring(match.range.last + 1)
-    if (between.any { it == '{' || it == '}' || it == ';' }) return null
+    // Sorted positions of characters that indicate code between a KDoc and a declaration. Needed only if the file contains any KDoc.
+    private val codeCharPositions: IntArray by lazy(LazyThreadSafetyMode.NONE) { findCodeCharPositions() }
 
-    return match.value.rawKDocToSwiftDocumentation().takeIf { it.isNotBlank() }
+    init {
+        val starts = mutableListOf<Int>()
+        val ends = mutableListOf<Int>()
+
+        var searchFrom = 0
+        while (true) {
+            val start = source.indexOf(KDOC_OPENER, searchFrom)
+            if (start < 0) break
+
+            val closer = source.indexOf(KDOC_CLOSER, start + KDOC_OPENER.length)
+            // Without a closer no later opener can be closed either.
+            if (closer < 0) break
+
+            val end = closer + KDOC_CLOSER.length
+            starts.add(start)
+            ends.add(end)
+            searchFrom = end
+        }
+
+        kDocStarts = starts.toIntArray()
+        kDocEnds = ends.toIntArray()
+    }
+
+    /**
+     * Returns the Swift documentation converted from the closest KDoc that ends before [endOffset] or null if there is no such KDoc
+     * or if there is any code between the KDoc and [endOffset].
+     */
+    fun extractSwiftDocBefore(endOffset: Int): String? {
+        if (endOffset <= 0 || endOffset > source.length) return null
+
+        // Index of the last KDoc that ends at or before the endOffset.
+        val kDocIndex = upperBound(kDocEnds, endOffset) - 1
+        if (kDocIndex < 0) return null
+
+        // Make sure there are no code opening characters between the KDoc and the declaration.
+        val firstCodeCharIndex = lowerBound(codeCharPositions, kDocEnds[kDocIndex])
+        if (firstCodeCharIndex < codeCharPositions.size && codeCharPositions[firstCodeCharIndex] < endOffset) return null
+
+        return source.substring(kDocStarts[kDocIndex], kDocEnds[kDocIndex])
+            .rawKDocToSwiftDocumentation()
+            .takeIf { it.isNotBlank() }
+    }
+
+    private fun findCodeCharPositions(): IntArray {
+        var positions = IntArray(INITIAL_CODE_CHAR_CAPACITY)
+        var size = 0
+
+        for (index in source.indices) {
+            val char = source[index]
+            if (char == '{' || char == '}' || char == ';') {
+                if (size == positions.size) {
+                    positions = positions.copyOf(size * 2)
+                }
+                positions[size++] = index
+            }
+        }
+
+        return positions.copyOf(size)
+    }
+
+    private companion object {
+
+        const val KDOC_OPENER = "/**"
+        const val KDOC_CLOSER = "*/"
+        const val INITIAL_CODE_CHAR_CAPACITY = 256
+
+        /** Index of the first element that is greater or equal to [value]. */
+        fun lowerBound(sorted: IntArray, value: Int): Int {
+            var low = 0
+            var high = sorted.size
+            while (low < high) {
+                val middle = (low + high) ushr 1
+                if (sorted[middle] < value) low = middle + 1 else high = middle
+            }
+            return low
+        }
+
+        /** Index of the first element that is greater than [value]. */
+        fun upperBound(sorted: IntArray, value: Int): Int = lowerBound(sorted, value + 1)
+    }
 }
 
 private fun String.rawKDocToSwiftDocumentation(): String {
