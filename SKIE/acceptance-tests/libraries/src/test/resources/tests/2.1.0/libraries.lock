@@ -35675,35 +35675,6 @@
         ]
     },
     {
-        "index": 2166,
-        "coordinate": "io.github.estivensh4:videoplayer-iosarm64:0.1.2",
-        "dependencies": [
-            "org.jetbrains.compose.animation:animation-core-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.animation:animation-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.components:components-resources-iosArm64:1.6.0-dev1362",
-            "org.jetbrains.compose.foundation:foundation-layout-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.foundation:foundation-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.material:material-icons-core-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.material:material-ripple-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.material:material-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.runtime:runtime-saveable-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.runtime:runtime-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-geometry-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-graphics-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-text-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-uikit-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-uikit-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-unit-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.compose.ui:ui-util-uikitarm64:1.6.0-dev1362",
-            "org.jetbrains.kotlinx:atomicfu-iosarm64:0.23.1",
-            "org.jetbrains.kotlinx:atomicfu-iosarm64:0.23.1",
-            "org.jetbrains.kotlinx:kotlinx-coroutines-core-iosarm64:1.8.0-RC2",
-            "org.jetbrains.skiko:skiko-iosarm64:0.7.90",
-            "org.jetbrains.skiko:skiko-iosarm64:0.7.90"
-        ]
-    },
-    {
         "index": 2167,
         "coordinate": "io.github.estivensh:aws-common-iosarm64:0.8.2",
         "dependencies": [
@@ -43502,34 +43473,6 @@
         ]
     },
     {
-        "index": 2483,
-        "coordinate": "io.github.pablichjenkov:templato-components-iosarm64:0.1.22",
-        "dependencies": [
-            "org.jetbrains.compose.animation:animation-core-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.animation:animation-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.foundation:foundation-layout-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.foundation:foundation-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.material:material-icons-core-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.material:material-ripple-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.material:material-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.runtime:runtime-saveable-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.runtime:runtime-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.ui:ui-geometry-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.ui:ui-graphics-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.ui:ui-text-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.ui:ui-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.ui:ui-unit-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.compose.ui:ui-util-uikitarm64:1.5.0-dev1049",
-            "org.jetbrains.kotlinx:atomicfu-iosarm64:0.17.3",
-            "org.jetbrains.kotlinx:atomicfu-iosarm64:0.17.3",
-            "org.jetbrains.kotlinx:kotlinx-coroutines-core-iosarm64:1.6.4",
-            "org.jetbrains.kotlinx:kotlinx-serialization-core-iosarm64:1.5.0",
-            "org.jetbrains.kotlinx:kotlinx-serialization-json-iosarm64:1.5.0",
-            "org.jetbrains.skiko:skiko-iosarm64:0.7.61",
-            "org.jetbrains.skiko:skiko-iosarm64:0.7.61"
-        ]
-    },
-    {
         "index": 2484,
         "coordinate": "io.github.pahill:fibonacci-iosarm64:1.0.6",
         "dependencies": []
@@ -46075,39 +46018,6 @@
         "dependencies": [
             "org.jetbrains.kotlinx:kotlinx-datetime-iosarm64:0.4.0",
             "org.jetbrains.kotlinx:kotlinx-serialization-core-iosarm64:1.3.2"
-        ]
-    },
-    {
-        "index": 2625,
-        "coordinate": "io.github.softartdev:material-theme-prefs-iosarm64:0.5.5",
-        "dependencies": [
-            "dev.icerock.moko:graphics-iosarm64:0.9.0",
-            "dev.icerock.moko:parcelize-iosarm64:0.8.0",
-            "dev.icerock.moko:resources-compose-iosarm64:0.23.0",
-            "dev.icerock.moko:resources-iosarm64:0.23.0",
-            "org.jetbrains.compose.animation:animation-core-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.animation:animation-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.foundation:foundation-layout-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.foundation:foundation-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.material3:material3-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.material:material-icons-core-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.material:material-icons-extended-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.material:material-ripple-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.runtime:runtime-saveable-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.runtime:runtime-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.ui:ui-geometry-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.ui:ui-graphics-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.ui:ui-text-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.ui:ui-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.ui:ui-unit-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.compose.ui:ui-util-uikitarm64:1.5.0-rc01",
-            "org.jetbrains.kotlinx:atomicfu-iosarm64:0.17.3",
-            "org.jetbrains.kotlinx:atomicfu-iosarm64:0.17.3",
-            "org.jetbrains.kotlinx:kotlinx-coroutines-core-iosarm64:1.6.4",
-            "org.jetbrains.kotlinx:kotlinx-datetime-iosarm64:0.4.0",
-            "org.jetbrains.kotlinx:kotlinx-serialization-core-iosarm64:1.3.2",
-            "org.jetbrains.skiko:skiko-iosarm64:0.7.77",
-            "org.jetbrains.skiko:skiko-iosarm64:0.7.77"
         ]
     },
     {
