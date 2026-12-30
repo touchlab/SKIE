@@ -40,6 +40,7 @@ abstract class SkieRootPlugin : Plugin<Project> {
             this.libraryTestResources.set(libraryTestResources)
             pushTriggerOutputPath.set(workflowsDirectory.resolve("smoke-tests.yml"))
             manualTriggerOutputPath.set(workflowsDirectory.resolve("smoke-tests-manual.yml"))
+            librariesOnMainOutputPath.set(workflowsDirectory.resolve("smoke-tests-libraries.yml"))
         }
 
         val generateVersionedSmokeTestsCIActions = tasks.register<GenerateVersionedSmokeTestsCIActionsTask>("generateVersionedSmokeTestsCIActions") {

@@ -25,6 +25,14 @@ internal object SmokeTestsCIConfig {
 
     const val pushTypeMappingShards: Int = 2
 
+    /** Pull requests run only a sample of the library tests: [prSampleSlices] slices of [prSampleSliceSize] libraries spread evenly over the list. */
+    const val prSampleSlices: Int = 10
+
+    const val prSampleSliceSize: Int = 10
+
+    /** The workflow that runs all library tests on `main` uses smaller batches, so a batch stays well below the 6 hour job limit. */
+    const val mainLibrariesBatchSize: Int = 250
+
     /** Weekly runs of consecutive Kotlin versions are this many hours apart. */
     const val weeklySpacingHours: Int = 6
 
@@ -72,8 +80,17 @@ internal fun smokeTestsJobsYaml(settings: SmokeTestsJobsSettings, librariesTestB
         typeMappingTestsJob(settings),
     ) + librariesTestBatches.map { librariesTestsJob(settings, it) }
 
-    return "jobs:\n" + jobs.joinToString("\n\n") { it.prependIndent("  ") } + "\n"
+    return jobsBlock(jobs)
 }
+
+/**
+ * Generates the `jobs:` block with only the library tests.
+ */
+internal fun librariesJobsYaml(settings: SmokeTestsJobsSettings, librariesTestBatches: List<LibrariesTestBatch>): String =
+    jobsBlock(librariesTestBatches.map { librariesTestsJob(settings, it) })
+
+private fun jobsBlock(jobs: List<String>): String =
+    "jobs:\n" + jobs.joinToString("\n\n") { it.prependIndent("  ") } + "\n"
 
 private fun prepareWorkerSteps(settings: SmokeTestsJobsSettings): String {
     val cacheInput = if (settings.konanCacheKey.isEmpty()) "" else "\n  with:\n    konan-cache-key: ${settings.konanCacheKey}"
@@ -195,7 +212,7 @@ private fun librariesTestsJob(settings: SmokeTestsJobsSettings, batch: Libraries
               env:
                 KOTLIN_LINK_MODE: ${{ inputs.linkage }}
                 KOTLIN_BUILD_CONFIGURATION: ${{ inputs.configuration }}
-                onlyIndices: "$${batch.range}"
+                onlyIndices: "$${batch.indices}"
         """.trimIndent(),
         stepsTrailer = $$"""
             # Log size can be too large which causes significant performance issues
