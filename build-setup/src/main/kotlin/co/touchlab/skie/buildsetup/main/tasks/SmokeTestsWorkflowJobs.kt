@@ -10,7 +10,7 @@ internal object SmokeTestsCIConfig {
     /**
      * Label of the Bitrise Build Hub machine pool (`bitrise-runner-<pool-name>`). Placeholder until the pool exists.
      */
-    const val bitrisePoolLabel: String = "bitrise-runner-skie-smoke"
+    const val bitrisePoolLabel: String = "bitrise-runner-SKIE Smoke Tests"
 
     /**
      * Keep false until the Bitrise trial passed. While false, the push/PR and manual workflows run on the self-hosted runner.
@@ -21,9 +21,9 @@ internal object SmokeTestsCIConfig {
 
     const val selfHostedRunner: String = "self-hosted"
 
-    const val pushAcceptanceShards: Int = 6
+    const val pushAcceptanceShards: Int = 3
 
-    const val pushTypeMappingShards: Int = 3
+    const val pushTypeMappingShards: Int = 2
 
     /** Weekly runs of consecutive Kotlin versions are this many hours apart. */
     const val weeklySpacingHours: Int = 6
