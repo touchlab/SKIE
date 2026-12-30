@@ -24,6 +24,12 @@ interface TestFilter {
         }
     }
 
+    data class InShard(private val shard: Shard) : TestFilter {
+
+        override fun shouldBeEvaluated(test: TestNode.Test): Boolean =
+            shard.containsKey(test.fullName)
+    }
+
     object Empty : TestFilter {
 
         override fun shouldBeEvaluated(test: TestNode.Test): Boolean = true

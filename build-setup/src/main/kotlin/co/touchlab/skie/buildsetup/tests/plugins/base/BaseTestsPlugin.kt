@@ -41,6 +41,8 @@ abstract class BaseTestsPlugin : Plugin<Project> {
         "KOTLIN_BUILD_CONFIGURATION",
         "KOTLIN_TARGET",
         "DISABLE_PARALLEL_TESTS",
+        "shardIndex",
+        "shardCount",
     )
 
     override fun apply(project: Project) = with(project) {
