@@ -7,16 +7,6 @@ import co.touchlab.skie.buildsetup.main.tasks.GeneratePrimarySmokeTestsCIActionT
  */
 internal object SmokeTestsCIConfig {
 
-    /**
-     * Label of the Bitrise Build Hub machine pool (`bitrise-runner-<pool-name>`). Placeholder until the pool exists.
-     */
-    const val bitrisePoolLabel: String = "bitrise-runner-SKIE Smoke Tests"
-
-    /**
-     * Keep false until the Bitrise trial passed. While false, the push/PR and manual workflows run on the self-hosted runner.
-     */
-    const val pushRunnerIsBitrise: Boolean = false
-
     const val githubHostedRunner: String = "macos-14"
 
     const val selfHostedRunner: String = "self-hosted"

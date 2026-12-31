@@ -133,11 +133,11 @@ abstract class GeneratePrimarySmokeTestsCIActionTask : DefaultTask() {
             smokeTestsJobsYaml(
                 settings = SmokeTestsJobsSettings(
                     versionName = latestVersionName,
-                    runsOn = pushRunsOn,
+                    runsOn = SmokeTestsCIConfig.selfHostedRunner,
                     acceptanceShards = SmokeTestsCIConfig.pushAcceptanceShards,
                     typeMappingShards = SmokeTestsCIConfig.pushTypeMappingShards,
-                    // While the push/PR workflow runs on the persistent self-hosted machine, caching Kotlin/Native would only hurt.
-                    konanCacheKey = if (SmokeTestsCIConfig.pushRunnerIsBitrise) latestVersionName else "",
+                    // The self-hosted machine is persistent, so caching Kotlin/Native would only hurt.
+                    konanCacheKey = "",
                 ),
                 librariesTestBatches = librariesTestBatches,
             )
@@ -201,13 +201,12 @@ abstract class GeneratePrimarySmokeTestsCIActionTask : DefaultTask() {
               runner:
                 type: choice
                 options:
-                  - bitrise
-                  - github
                   - self-hosted
+                  - github
                 required: true
-                default: $manualDefaultRunner
+                default: self-hosted
                 description:
-                  'The runner provider. "bitrise" uses the Bitrise Build Hub machine pool, "github" uses GitHub-hosted macOS runners, "self-hosted" uses the self-hosted runner.'
+                  'The runner provider. "self-hosted" uses the self-hosted runner, "github" uses GitHub-hosted macOS runners.'
 
         concurrency:
           group: ci-smoke-tests-manual
@@ -226,23 +225,11 @@ abstract class GeneratePrimarySmokeTestsCIActionTask : DefaultTask() {
                 librariesTestBatches = librariesTestBatches,
             )
 
-    // Fork pull requests never run on Bitrise (public repository). Other events have no `pull_request` context, so the Bitrise pool is used.
-    private val pushRunsOn: String
-        get() = if (SmokeTestsCIConfig.pushRunnerIsBitrise) {
-            // `head.repo` is null for a deleted fork, which also counts as "not this repository".
-            "\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '${SmokeTestsCIConfig.githubHostedRunner}' || '${SmokeTestsCIConfig.bitrisePoolLabel}' }}"
-        } else {
-            SmokeTestsCIConfig.selfHostedRunner
-        }
-
     private fun manualVersionExpression(latestVersionName: String): String =
         "inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '$latestVersionName'"
 
-    private val manualDefaultRunner: String
-        get() = if (SmokeTestsCIConfig.pushRunnerIsBitrise) "bitrise" else "self-hosted"
-
     private val manualRunsOn: String
-        get() = "\${{ inputs.runner == 'github' && '${SmokeTestsCIConfig.githubHostedRunner}' || inputs.runner == 'self-hosted' && '${SmokeTestsCIConfig.selfHostedRunner}' || '${SmokeTestsCIConfig.bitrisePoolLabel}' }}"
+        get() = "\${{ inputs.runner == 'github' && '${SmokeTestsCIConfig.githubHostedRunner}' || '${SmokeTestsCIConfig.selfHostedRunner}' }}"
 
     /**
      * @property range Names the job and the suite (`lib-<range>`).
