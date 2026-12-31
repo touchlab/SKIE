@@ -1,9 +1,34 @@
 name: Prepare Job Worker
 description: Prepares a job worker for running Gradle tasks on SKIE project
 
+inputs:
+  konan-cache-key:
+    description: >-
+      Identifies the Kotlin version tested by the job. When set, the Kotlin/Native distribution and its dependencies
+      (~/.konan) are restored from and saved to the cache, which avoids downloading them on every fresh machine.
+      Leave empty on persistent machines (self-hosted), where ~/.konan already exists and is very large.
+    required: false
+    default: ''
+
 runs:
   using: composite
   steps:
+    # Shared by all Kotlin versions (and rarely changes), so a single entry per OS and architecture is enough.
+    - name: Cache Kotlin/Native dependencies
+      if: inputs.konan-cache-key != ''
+      uses: actions/cache@v4
+      with:
+        path: ~/.konan/dependencies
+        key: konan-dependencies-${{ runner.os }}-${{ runner.arch }}
+    # One exact entry per Kotlin version. Deliberately no restore-keys: a prefix match would copy the distributions of
+    # other versions into this entry and the entries would grow past the repository cache limit.
+    # ~/.konan/cache is intentionally not cached either, it grows without bound.
+    - name: Cache Kotlin/Native distribution
+      if: inputs.konan-cache-key != ''
+      uses: actions/cache@v4
+      with:
+        path: ~/.konan/kotlin-native-prebuilt-*
+        key: konan-distribution-${{ runner.os }}-${{ runner.arch }}-${{ inputs.konan-cache-key }}
     - uses: actions/setup-java@v3
       with:
         distribution: temurin

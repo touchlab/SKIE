@@ -13,6 +13,7 @@ import kotlinx.coroutines.channels.Channel
 class AcceptanceTestsRunner(
     private val tempFileSystemFactory: TempFileSystemFactory,
     private val testFilter: TestFilter = TestFilter.Empty,
+    private val shard: Shard? = null,
 ) {
 
     init {
@@ -27,7 +28,7 @@ class AcceptanceTestsRunner(
 
         scope.test("Evaluation") {
             try {
-                val testNodeRunner = TestNodeRunner(tempFileSystemFactory, testFilter)
+                val testNodeRunner = TestNodeRunner(tempFileSystemFactory, testFilter, shard)
 
                 val evaluatedTests = testNodeRunner.runTests(testNode)
 

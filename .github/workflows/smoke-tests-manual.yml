@@ -8,9 +8,9 @@ on:
       suites:
         type: string
         required: false
-        default: 'acceptance,type-mapping,gradle,lib-0-499,lib-500-999,lib-1000-1499,lib-1500-1999,lib-2000-2499,lib-2500-2999,lib-3000-3499,lib-3500-3999,lib-4000-4499,lib-4500-4999,lib-5000-5499,lib-5500-5999,lib-6000-6499,lib-6500-6659'
+        default: 'acceptance,type-mapping,gradle,lib-0-499,lib-500-999,lib-1000-1499,lib-1500-1999,lib-2000-2499,lib-2500-2999,lib-3000-3499,lib-3500-3999,lib-4000-4499,lib-4500-4999,lib-5000-5499,lib-5500-5999,lib-6000-6499,lib-6500-6654'
         description: |
-          Comma-separated test suites to run. Available: acceptance, type-mapping, gradle, lib-0-499, lib-500-999, lib-1000-1499, lib-1500-1999, lib-2000-2499, lib-2500-2999, lib-3000-3499, lib-3500-3999, lib-4000-4499, lib-4500-4999, lib-5000-5499, lib-5500-5999, lib-6000-6499, lib-6500-6659
+          Comma-separated test suites to run. Available: acceptance, type-mapping, gradle, lib-0-499, lib-500-999, lib-1000-1499, lib-1500-1999, lib-2000-2499, lib-2500-2999, lib-3000-3499, lib-3500-3999, lib-4000-4499, lib-4500-4999, lib-5000-5499, lib-5500-5999, lib-6000-6499, lib-6500-6654
           Leave empty to run all. Use '!' prefix to exclude (e.g., '!lib-0-499').
       kotlin_version_name:
         type: string
@@ -52,6 +52,15 @@ on:
         default: macos_arm64
         description:
           'The target to use for the type mapping tests.'
+      runner:
+        type: choice
+        options:
+          - self-hosted
+          - github
+        required: true
+        default: self-hosted
+        description:
+          'The runner provider. "self-hosted" uses the self-hosted runner, "github" uses GitHub-hosted macOS runners.'
 
 concurrency:
   group: ci-smoke-tests-manual
@@ -63,15 +72,21 @@ permissions:
 
 jobs:
   acceptance-tests:
-    name: Acceptance Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }})
+    name: Acceptance Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) [shard ${{ matrix.shard }}]
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'acceptance') && !contains(inputs.suites, '!acceptance')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run Acceptance Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -80,6 +95,8 @@ jobs:
         env:
           KOTLIN_LINK_MODE: ${{ inputs.linkage }}
           KOTLIN_BUILD_CONFIGURATION: ${{ inputs.configuration }}
+          shardIndex: ${{ matrix.shard }}
+          shardCount: "3"
       # Log size can be too large which causes significant performance issues
       # - name: Publish Test Report
       #   uses: mikepenz/action-junit-report@v3
@@ -91,21 +108,21 @@ jobs:
 
   gradle-tests:
     name: Gradle Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }})
-    runs-on: self-hosted
-    needs: [acceptance-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'gradle') && !contains(inputs.suites, '!gradle')))
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run Gradle Tests
         uses: gradle/gradle-build-action@v2.4.2
         id: run-tests
-#      TODO The targets cannot be selected at the moment due to a mismatch in the name used by Gradle and other kinds of tests
-#      "-Pmatrix.targets=${{ inputs.target || 'macosArm64' }}"
+        # TODO The targets cannot be selected at the moment due to a mismatch in the name used by Gradle and other kinds of tests
+        # "-Pmatrix.targets=${{ inputs.target || 'macosArm64' }}"
         with:
           arguments: >-
             :test
@@ -125,17 +142,21 @@ jobs:
           require_tests: true
 
   type-mapping-tests:
-    name: Type Mapping Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }})
-    runs-on: self-hosted
-    needs: [gradle-tests]
-    if: |
-      !cancelled() &&
+    name: Type Mapping Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) [shard ${{ matrix.shard }}]
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'type-mapping') && !contains(inputs.suites, '!type-mapping')))
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run Type Mapping Tests
         uses: gradle/gradle-build-action@v2.4.2
         id: run-tests
@@ -146,6 +167,8 @@ jobs:
           KOTLIN_LINK_MODE: ${{ inputs.linkage }}
           KOTLIN_TARGET: ${{ inputs.target }}
           KOTLIN_BUILD_CONFIGURATION: ${{ inputs.configuration }}
+          shardIndex: ${{ matrix.shard }}
+          shardCount: "2"
       # Log size can be too large which causes significant performance issues
       # - name: Publish Test Report
       #   uses: mikepenz/action-junit-report@v3
@@ -154,19 +177,19 @@ jobs:
       #     check_name: "Smoke Test Reports - Type Mapping Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/type-mapping__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-0-499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 0-499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-0-499') && !contains(inputs.suites, '!lib-0-499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -184,19 +207,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-500-999:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 500-999
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-500-999') && !contains(inputs.suites, '!lib-500-999')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -214,19 +237,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-1000-1499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 1000-1499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1000-1499') && !contains(inputs.suites, '!lib-1000-1499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -244,19 +267,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-1500-1999:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 1500-1999
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1500-1999') && !contains(inputs.suites, '!lib-1500-1999')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -274,19 +297,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-2000-2499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 2000-2499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2000-2499') && !contains(inputs.suites, '!lib-2000-2499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -304,19 +327,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-2500-2999:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 2500-2999
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2500-2999') && !contains(inputs.suites, '!lib-2500-2999')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -334,19 +357,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-3000-3499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 3000-3499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3000-3499') && !contains(inputs.suites, '!lib-3000-3499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -364,19 +387,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-3500-3999:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 3500-3999
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3500-3999') && !contains(inputs.suites, '!lib-3500-3999')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -394,19 +417,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-4000-4499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 4000-4499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4000-4499') && !contains(inputs.suites, '!lib-4000-4499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -424,19 +447,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-4500-4999:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 4500-4999
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4500-4999') && !contains(inputs.suites, '!lib-4500-4999')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -454,19 +477,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-5000-5499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 5000-5499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5000-5499') && !contains(inputs.suites, '!lib-5000-5499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -484,19 +507,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-5500-5999:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 5500-5999
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5500-5999') && !contains(inputs.suites, '!lib-5500-5999')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -514,19 +537,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
+
   external-libraries-tests-6000-6499:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 6000-6499
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
+    if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-6000-6499') && !contains(inputs.suites, '!lib-6000-6499')))
-    runs-on: self-hosted
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -544,19 +567,19 @@ jobs:
       #     check_name: "Smoke Test Reports - External Libraries Tests"
       #     report_paths: 'SKIE/acceptance-tests/build/test-results/libraries__*/TEST-*.xml'
       #     require_tests: true
-  
-  external-libraries-tests-6500-6659:
-    name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 6500-6659
-    needs: [type-mapping-tests]
-    if: |
-      !cancelled() &&
-      (!inputs.suites || (contains(inputs.suites, 'lib-6500-6659') && !contains(inputs.suites, '!lib-6500-6659')))
-    runs-on: self-hosted
+
+  external-libraries-tests-6500-6654:
+    name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 6500-6654
+    if: |-
+      (!inputs.suites || (contains(inputs.suites, 'lib-6500-6654') && !contains(inputs.suites, '!lib-6500-6654')))
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
       - name: Prepare Worker
         uses: ./.github/actions/prepare-worker
+        with:
+          konan-cache-key: ${{ inputs.runner != 'self-hosted' && (inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0') || '' }}
       - name: Run External Libraries Tests
         uses: gradle/gradle-build-action@v2.4.2
         with:
@@ -565,7 +588,7 @@ jobs:
         env:
           KOTLIN_LINK_MODE: ${{ inputs.linkage }}
           KOTLIN_BUILD_CONFIGURATION: ${{ inputs.configuration }}
-          onlyIndices: "6500-6659"
+          onlyIndices: "6500-6654"
       # Log size can be too large which causes significant performance issues
       # - name: Publish Test Report
       #   uses: mikepenz/action-junit-report@v3

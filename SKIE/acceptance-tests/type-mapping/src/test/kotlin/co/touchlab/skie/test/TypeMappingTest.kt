@@ -1,6 +1,7 @@
 package co.touchlab.skie.test
 
 import co.touchlab.skie.acceptance_tests_framework.BuildConfig
+import co.touchlab.skie.acceptancetests.framework.Shard
 import co.touchlab.skie.acceptancetests.framework.TempFileSystem
 import co.touchlab.skie.acceptancetests.framework.TestResult
 import co.touchlab.skie.acceptancetests.framework.internal.testrunner.IntermediateResult
@@ -8,6 +9,7 @@ import co.touchlab.skie.acceptancetests.framework.internal.testrunner.TestLogger
 import co.touchlab.skie.acceptancetests.framework.internal.testrunner.phases.kotlin.CompilerArgumentsProvider
 import co.touchlab.skie.acceptancetests.framework.internal.testrunner.phases.kotlin.KotlinTestCompiler
 import co.touchlab.skie.acceptancetests.framework.internal.testrunner.phases.kotlin.KotlinTestLinker
+import co.touchlab.skie.acceptancetests.framework.shardSummaryLine
 import co.touchlab.skie.acceptancetests.framework.testDispatcher
 import co.touchlab.skie.configuration.SkieConfigurationFlag
 import co.touchlab.skie.configuration.provider.CompilerSkieConfigurationData
@@ -53,6 +55,8 @@ class TypeMappingTest {
 //             9
         )
 
+        val shard = Shard.fromProperties()
+
         val testCompletionTracking = AtomicInteger(0)
         val testsToRun = splitTypes
             .mapIndexed { index, testedTypes -> index to testedTypes }
@@ -60,6 +64,9 @@ class TypeMappingTest {
                 @Suppress("KotlinConstantConditions")
                 onlyIndices.isEmpty() || onlyIndices.contains(it.first)
             }
+            .filter { shard == null || shard.containsIndex(it.first) }
+
+        println(shardSummaryLine("type-mapping", shard, ran = testsToRun.size, total = splitTypes.size))
 
         val failures = runBlocking {
             withContext(testDispatcher()) {

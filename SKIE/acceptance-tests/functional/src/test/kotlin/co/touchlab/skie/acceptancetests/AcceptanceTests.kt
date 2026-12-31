@@ -1,6 +1,7 @@
 package co.touchlab.skie.acceptancetests
 
 import co.touchlab.skie.acceptancetests.framework.AcceptanceTestsRunner
+import co.touchlab.skie.acceptancetests.framework.Shard
 import co.touchlab.skie.acceptancetests.framework.TempFileSystemFactory
 import co.touchlab.skie.acceptancetests.framework.TestFilter
 import co.touchlab.skie.acceptancetests.framework.TestNode
@@ -25,9 +26,10 @@ class AcceptanceTests : FunSpec(
         val tests = TestNode(testsDirectory, tempDirectory, compilerArgumentsProvider)
 
         val tempFileSystemFactory = TempFileSystemFactory()
-        val testFilter = buildTestFilter()
+        val shard = Shard.fromProperties()
+        val testFilter = buildTestFilter(shard)
 
-        val runner = AcceptanceTestsRunner(tempFileSystemFactory, testFilter)
+        val runner = AcceptanceTestsRunner(tempFileSystemFactory, testFilter, shard)
 
         runner.runTests(this, tests)
     },
@@ -36,12 +38,16 @@ class AcceptanceTests : FunSpec(
     override fun isolationMode(): IsolationMode = IsolationMode.SingleInstance
 }
 
-private fun buildTestFilter(): TestFilter {
+private fun buildTestFilter(shard: Shard?): TestFilter {
     var testFilter: TestFilter = TestFilter.Empty
 
     val regex = TestProperties["acceptanceTest"]
     if (regex != null) {
         testFilter += TestFilter.Regex(regex)
+    }
+
+    if (shard != null) {
+        testFilter += TestFilter.InShard(shard)
     }
 
     if ("failedOnly" in TestProperties) {

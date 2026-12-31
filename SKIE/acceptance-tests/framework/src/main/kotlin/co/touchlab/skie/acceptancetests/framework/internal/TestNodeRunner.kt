@@ -1,11 +1,13 @@
 package co.touchlab.skie.acceptancetests.framework.internal
 
+import co.touchlab.skie.acceptancetests.framework.Shard
 import co.touchlab.skie.acceptancetests.framework.TempFileSystemFactory
 import co.touchlab.skie.acceptancetests.framework.TestFilter
 import co.touchlab.skie.acceptancetests.framework.TestNode
 import co.touchlab.skie.acceptancetests.framework.TestResultReporter
 import co.touchlab.skie.acceptancetests.framework.TestResultWithLogs
 import co.touchlab.skie.acceptancetests.framework.internal.testrunner.TestRunner
+import co.touchlab.skie.acceptancetests.framework.shardSummaryLine
 import co.touchlab.skie.acceptancetests.framework.testDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -14,12 +16,15 @@ import kotlinx.coroutines.withContext
 internal class TestNodeRunner(
     tempFileSystemFactory: TempFileSystemFactory,
     private val testFilter: TestFilter,
+    private val shard: Shard?,
 ) {
 
     private val testRunner = TestRunner(tempFileSystemFactory)
 
     suspend fun runTests(testNode: TestNode): EvaluatedTestNode {
         val tests = testNode.flattenEvaluated()
+
+        println(shardSummaryLine("acceptance", shard, ran = tests.size, total = testNode.countActive()))
 
         val testResultReporter = TestResultReporter(tests)
 
@@ -34,6 +39,11 @@ internal class TestNodeRunner(
     private fun TestNode.flattenEvaluated(): List<TestNode.Test> = when (this) {
         is TestNode.Container -> this.directChildren.flatMap { it.flattenEvaluated() }
         is TestNode.Test -> if (this.shouldBeEvaluated) listOf(this) else emptyList()
+    }
+
+    private fun TestNode.countActive(): Int = when (this) {
+        is TestNode.Container -> this.directChildren.sumOf { it.countActive() }
+        is TestNode.Test -> if (this.isActive) 1 else 0
     }
 
     private val TestNode.Test.shouldBeEvaluated: Boolean
