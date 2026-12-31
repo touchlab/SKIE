@@ -75,7 +75,7 @@ jobs:
     name: Acceptance Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) [shard ${{ matrix.shard }}]
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'acceptance') && !contains(inputs.suites, '!acceptance')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     strategy:
       fail-fast: false
       matrix:
@@ -110,7 +110,7 @@ jobs:
     name: Gradle Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }})
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'gradle') && !contains(inputs.suites, '!gradle')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -145,7 +145,7 @@ jobs:
     name: Type Mapping Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) [shard ${{ matrix.shard }}]
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'type-mapping') && !contains(inputs.suites, '!type-mapping')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     strategy:
       fail-fast: false
       matrix:
@@ -182,7 +182,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 0-499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-0-499') && !contains(inputs.suites, '!lib-0-499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -212,7 +212,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 500-999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-500-999') && !contains(inputs.suites, '!lib-500-999')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -242,7 +242,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 1000-1499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1000-1499') && !contains(inputs.suites, '!lib-1000-1499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -272,7 +272,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 1500-1999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1500-1999') && !contains(inputs.suites, '!lib-1500-1999')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -302,7 +302,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 2000-2499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2000-2499') && !contains(inputs.suites, '!lib-2000-2499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -332,7 +332,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 2500-2999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2500-2999') && !contains(inputs.suites, '!lib-2500-2999')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -362,7 +362,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 3000-3499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3000-3499') && !contains(inputs.suites, '!lib-3000-3499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -392,7 +392,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 3500-3999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3500-3999') && !contains(inputs.suites, '!lib-3500-3999')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -422,7 +422,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 4000-4499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4000-4499') && !contains(inputs.suites, '!lib-4000-4499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -452,7 +452,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 4500-4999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4500-4999') && !contains(inputs.suites, '!lib-4500-4999')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -482,7 +482,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 5000-5499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5000-5499') && !contains(inputs.suites, '!lib-5000-5499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -512,7 +512,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 5500-5999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5500-5999') && !contains(inputs.suites, '!lib-5500-5999')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -542,7 +542,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 6000-6499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-6000-6499') && !contains(inputs.suites, '!lib-6000-6499')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -572,7 +572,7 @@ jobs:
     name: External Libraries Tests (${{ inputs.kotlin_version_name && (inputs.compiler_version && format('{0}[{1}]', inputs.kotlin_version_name, inputs.compiler_version) || inputs.kotlin_version_name) || '2.5.0' }}) 6500-6654
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-6500-6654') && !contains(inputs.suites, '!lib-6500-6654')))
-    runs-on: ${{ inputs.runner == 'github' && 'macos-14' || 'self-hosted' }}
+    runs-on: ${{ inputs.runner == 'github' && 'macos-15' || 'self-hosted' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3

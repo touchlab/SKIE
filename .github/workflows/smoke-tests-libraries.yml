@@ -24,7 +24,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 0-249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-0-249') && !contains(inputs.suites, '!lib-0-249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -54,7 +54,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 250-499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-250-499') && !contains(inputs.suites, '!lib-250-499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -84,7 +84,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 500-749
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-500-749') && !contains(inputs.suites, '!lib-500-749')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -114,7 +114,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 750-999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-750-999') && !contains(inputs.suites, '!lib-750-999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -144,7 +144,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 1000-1249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1000-1249') && !contains(inputs.suites, '!lib-1000-1249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -174,7 +174,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 1250-1499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1250-1499') && !contains(inputs.suites, '!lib-1250-1499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -204,7 +204,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 1500-1749
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1500-1749') && !contains(inputs.suites, '!lib-1500-1749')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -234,7 +234,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 1750-1999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1750-1999') && !contains(inputs.suites, '!lib-1750-1999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -264,7 +264,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 2000-2249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2000-2249') && !contains(inputs.suites, '!lib-2000-2249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -294,7 +294,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 2250-2499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2250-2499') && !contains(inputs.suites, '!lib-2250-2499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -324,7 +324,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 2500-2749
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2500-2749') && !contains(inputs.suites, '!lib-2500-2749')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -354,7 +354,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 2750-2999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2750-2999') && !contains(inputs.suites, '!lib-2750-2999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -384,7 +384,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 3000-3249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3000-3249') && !contains(inputs.suites, '!lib-3000-3249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -414,7 +414,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 3250-3499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3250-3499') && !contains(inputs.suites, '!lib-3250-3499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -444,7 +444,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 3500-3749
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3500-3749') && !contains(inputs.suites, '!lib-3500-3749')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -474,7 +474,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 3750-3999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3750-3999') && !contains(inputs.suites, '!lib-3750-3999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -504,7 +504,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 4000-4249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4000-4249') && !contains(inputs.suites, '!lib-4000-4249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -534,7 +534,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 4250-4499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4250-4499') && !contains(inputs.suites, '!lib-4250-4499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -564,7 +564,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 4500-4749
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4500-4749') && !contains(inputs.suites, '!lib-4500-4749')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -594,7 +594,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 4750-4999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-4750-4999') && !contains(inputs.suites, '!lib-4750-4999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -624,7 +624,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 5000-5249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5000-5249') && !contains(inputs.suites, '!lib-5000-5249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -654,7 +654,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 5250-5499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5250-5499') && !contains(inputs.suites, '!lib-5250-5499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -684,7 +684,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 5500-5749
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5500-5749') && !contains(inputs.suites, '!lib-5500-5749')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -714,7 +714,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 5750-5999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-5750-5999') && !contains(inputs.suites, '!lib-5750-5999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -744,7 +744,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 6000-6249
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-6000-6249') && !contains(inputs.suites, '!lib-6000-6249')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -774,7 +774,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 6250-6499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-6250-6499') && !contains(inputs.suites, '!lib-6250-6499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -804,7 +804,7 @@ jobs:
     name: External Libraries Tests (2.5.0) 6500-6654
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-6500-6654') && !contains(inputs.suites, '!lib-6500-6654')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3

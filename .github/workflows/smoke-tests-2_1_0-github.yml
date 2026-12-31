@@ -61,7 +61,7 @@ jobs:
     name: Acceptance Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}])
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'acceptance') && !contains(inputs.suites, '!acceptance')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -90,7 +90,7 @@ jobs:
     name: Gradle Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}])
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'gradle') && !contains(inputs.suites, '!gradle')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -125,7 +125,7 @@ jobs:
     name: Type Mapping Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}])
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'type-mapping') && !contains(inputs.suites, '!type-mapping')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -156,7 +156,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 0-499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-0-499') && !contains(inputs.suites, '!lib-0-499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -186,7 +186,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 500-999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-500-999') && !contains(inputs.suites, '!lib-500-999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -216,7 +216,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 1000-1499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1000-1499') && !contains(inputs.suites, '!lib-1000-1499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -246,7 +246,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 1500-1999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-1500-1999') && !contains(inputs.suites, '!lib-1500-1999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -276,7 +276,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 2000-2499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2000-2499') && !contains(inputs.suites, '!lib-2000-2499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -306,7 +306,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 2500-2999
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-2500-2999') && !contains(inputs.suites, '!lib-2500-2999')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -336,7 +336,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 3000-3499
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3000-3499') && !contains(inputs.suites, '!lib-3000-3499')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
@@ -366,7 +366,7 @@ jobs:
     name: External Libraries Tests (2.1.0[${{ inputs.compiler_version || '2.1.0' }}]) 3500-3852
     if: |-
       (!inputs.suites || (contains(inputs.suites, 'lib-3500-3852') && !contains(inputs.suites, '!lib-3500-3852')))
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3

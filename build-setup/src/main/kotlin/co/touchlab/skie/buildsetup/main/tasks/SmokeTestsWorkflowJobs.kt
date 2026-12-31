@@ -7,7 +7,7 @@ import co.touchlab.skie.buildsetup.main.tasks.GeneratePrimarySmokeTestsCIActionT
  */
 internal object SmokeTestsCIConfig {
 
-    const val githubHostedRunner: String = "macos-14"
+    const val githubHostedRunner: String = "macos-15"
 
     const val selfHostedRunner: String = "self-hosted"
 
